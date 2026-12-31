@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ondj2022-cell.github.io/exam-radar/sitemap.xml
