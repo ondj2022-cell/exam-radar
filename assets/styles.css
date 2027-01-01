@@ -68,3 +68,7 @@ footer ul{list-style:none;padding:0;margin:8px 0}footer li{margin:5px 0}footer a
 .modal{background:var(--surface);color:var(--text);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:24px}
 @media(min-width:700px){.modal-back{align-items:center}.modal{border-radius:20px}}
 @media(max-width:640px){.main-nav{display:none}.exam-grid{grid-template-columns:1fr}.hero{padding-top:24px}}
+
+/* 광고 미설정 시 빈 박스 숨김 · 파트너스 고지 가독성 */
+.ad-slot[hidden],.adslot[hidden]{display:none!important}
+.partners-disclosure{font-size:15px;color:var(--text);font-weight:600;line-height:1.65}
