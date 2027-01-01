@@ -45,6 +45,19 @@ function filtered(){
   });
   return list;
 }
+
+/* CP2027 쿠팡 파트너스 (인피드: 카드 12개마다 1개, 최대 3개) */
+var CP_DISC="이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+var CP_SETS=[["📚 수험 준비물 추천", [["📘", "자격증 기출문제집", "최신판·개정 확인", "자격증 기출문제집"], ["📗", "수험서", "과목별 기본서", "자격증 수험서"], ["⏱️", "공부 타이머", "시간 재고 풀기", "공부 타이머"], ["🖍️", "형광펜 세트", "핵심 표시용", "형광펜 세트"]]], ["✏️ 집중력 문구 추천", [["📖", "독서대", "목·자세 편하게", "독서대"], ["📓", "오답노트", "틀린 문제 정리", "오답노트"], ["🖊️", "컴퓨터용 사인펜", "OMR 마킹용", "컴퓨터용 사인펜"], ["💡", "책상 스탠드", "밤 공부 조명", "책상 스탠드"]]], ["🎯 인기 자격증 기출 추천", [["🏠", "공인중개사 기출", "기출부터 풀기", "공인중개사 기출"], ["🇰🇷", "한능검 기출", "심화·기본 선택", "한국사능력검정시험 기출"], ["💻", "정보처리기사 수험서", "필기·실기 대비", "정보처리기사 수험서"], ["⏰", "스톱워치", "모의고사 시간 관리", "스톱워치"]]]];
+function cpUrl(q){return "https://www.coupang.com/np/search?q="+encodeURIComponent(q)+"&lptag=AF9746612"}
+function cpItemsHtml(items){return items.map(function(it){return '<a class="cp-item" target="_blank" rel="noopener sponsored" href="'+cpUrl(it[3])+'"><span class="cp-emoji" aria-hidden="true">'+it[0]+'</span><b>'+esc(it[1])+'</b><span>'+esc(it[2])+'</span><span class="cp-go">쿠팡에서 보기 ↗</span></a>'}).join("")}
+function cpBoxHtml(title,items,cls){return '<aside class="'+(cls||"cp-infeed")+'" aria-label="광고 · 쿠팡 파트너스 추천"><div class="cp-head"><span class="cp-badge">광고</span><h3>'+esc(title)+'</h3></div><div class="cp-grid">'+cpItemsHtml(items)+'</div><p class="cp-disclosure partners-disclosure">'+CP_DISC+'</p></aside>'}
+function cpInfeed(idx){var s=CP_SETS[idx%CP_SETS.length];return cpBoxHtml(s[0],s[1])}
+function withInfeed(cards){var out=[],n=0;cards.forEach(function(c,i){out.push(c);if((i+1)%12===0&&n<3){out.push(cpInfeed(n));n++}});return out.join("")}
+
+function cpModalBox(e){var base=String(e.title||"").replace(/\s*\([^)]*\)\s*/g," ").replace(/제\s*\d+\s*회.*$/,"").replace(/제\s*\d+\s*차.*$/,"").replace(/\s+/g," ").trim()||e.title;
+return cpBoxHtml("📚 "+base+" 준비물 추천",[["📘",base+" 기출문제집","최신판·개정 확인",base+" 기출문제집"],["📗",base+" 수험서","기본서·요약집",base+" 수험서"],["⏱️","공부 타이머","시간 재고 풀기","공부 타이머"],["📖","독서대","목·자세 편하게","독서대"]],"cp-infeed cp-modal")}
+
 function card(e){
   var st=statusOf(e),dEnd=diffDays(e.applyEnd),dExam=diffDays(e.examStart);
   var badge=st==="ended"?'<span class="badge ended">접수 마감</span>':st==="open"?'<span class="badge open">접수 중</span>':'<span class="badge">접수 예정</span>';
@@ -67,7 +80,7 @@ function card(e){
 function render(){
   renderChips();
   var list=filtered();
-  $("examGrid").innerHTML=list.map(card).join("");
+  $("examGrid").innerHTML=withInfeed(list.map(card));
   $("emptyState").hidden=list.length>0;
   $("resultsCount").textContent="시험 "+list.length+"건 표시 중 (전체 "+exams.length+"건)";
   $("resetFilters").hidden=!(query||cat!=="전체"||status!=="전체");
@@ -84,7 +97,7 @@ function openDetail(id){
   '<dt>합격 발표</dt><dd>'+esc(e.result)+'</dd></dl><p class="note">'+esc(e.note)+'</p>'+
   '<p class="note">응시자격·응시료·시험 장소 등 세부 사항은 공식 공고에서 최종 확인하세요. 일정은 시행기관 사정에 따라 바뀔 수 있습니다.</p>'+
   '<div class="card-actions"><a class="btn btn-primary" href="'+esc(e.sourceUrl)+'" target="_blank" rel="noopener">공식 공고 보기</a></div>'+
-  '<p class="src">출처: '+esc(e.sourceName)+' · 확인 '+esc(e.checkedAt)+'</p></div>';
+  cpModalBox(e)+'<p class="src">출처: '+esc(e.sourceName)+' · 확인 '+esc(e.checkedAt)+'</p></div>';
   document.body.appendChild(back);
   function close(){back.remove();document.removeEventListener("keydown",onKey)}
   function onKey(ev){if(ev.key==="Escape")close()}
